@@ -1,11 +1,4 @@
-import {
-  pgTable,
-  text,
-  integer,
-  timestamp,
-  boolean,
-  serial,
-} from "drizzle-orm/pg-core";
+import { pgTable, text, integer, timestamp, boolean, serial } from "drizzle-orm/pg-core";
 
 export const guildSettingsTable = pgTable("guild_settings", {
   guildId: text("guild_id").primaryKey(),

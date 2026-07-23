@@ -18,13 +18,13 @@ const commands = [
 
 const rest = new REST({ version: "10" }).setToken(token);
 
-async function registerCommands(): Promise<void> {
+async function registerCommands() {
   console.log("[GuardBot] Mendaftarkan slash commands secara global...");
   try {
     await rest.put(Routes.applicationCommands(clientId), { body: commands });
     console.log("[GuardBot] Slash commands berhasil didaftarkan:");
     for (const cmd of commands) {
-      console.log(`  /${(cmd as any).name}`);
+      console.log(`  /${cmd.name}`);
     }
     console.log("\n[GuardBot] Catatan: Global commands membutuhkan waktu ~1 jam untuk muncul di semua server.");
   } catch (err) {

@@ -1,25 +1,8 @@
-import {
-  TextChannel,
-  Guild,
-  User,
-  Client,
-  EmbedBuilder,
-} from "discord.js";
+import { TextChannel } from "discord.js";
 import { getGuildSettings, insertModLog } from "../db/queries.js";
-import { buildModLogEmbed, buildSpamEmbed, ActionType } from "../utils/embed.js";
+import { buildModLogEmbed, buildSpamEmbed } from "../utils/embed.js";
 
-export async function sendModLog(
-  client: Client,
-  guild: Guild,
-  params: {
-    action: ActionType;
-    target: User | { id: string; username: string; displayAvatarURL?: () => string };
-    moderator: User | { id: string; username: string };
-    reason: string;
-    evidence?: string;
-    duration?: string;
-  }
-): Promise<void> {
+export async function sendModLog(client, guild, params) {
   const settings = await getGuildSettings(guild.id);
 
   // Save to DB
@@ -35,7 +18,6 @@ export async function sendModLog(
     duration: params.duration ?? null,
   });
 
-  // Send embed to database channel
   if (!settings.databaseChannelId) return;
 
   try {
@@ -59,14 +41,7 @@ export async function sendModLog(
   }
 }
 
-export async function sendSpamLog(
-  client: Client,
-  guild: Guild,
-  target: User,
-  messageCount: number,
-  windowSeconds: number,
-  action: string
-): Promise<void> {
+export async function sendSpamLog(client, guild, target, messageCount, windowSeconds, action) {
   const settings = await getGuildSettings(guild.id);
   if (!settings.databaseChannelId) return;
 

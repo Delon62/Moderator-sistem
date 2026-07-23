@@ -1,10 +1,4 @@
-import {
-  SlashCommandBuilder,
-  CommandInteraction,
-  ChannelType,
-  PermissionFlagsBits,
-  TextChannel,
-} from "discord.js";
+import { SlashCommandBuilder, ChannelType, PermissionFlagsBits, TextChannel } from "discord.js";
 import { setDatabaseChannel, getGuildSettings } from "../db/queries.js";
 import { buildSuccessEmbed, buildErrorEmbed } from "../utils/embed.js";
 
@@ -20,12 +14,9 @@ export const data = new SlashCommandBuilder()
   )
   .setDefaultMemberPermissions(PermissionFlagsBits.Administrator);
 
-export async function execute(interaction: CommandInteraction): Promise<void> {
+export async function execute(interaction) {
   if (!interaction.guild) {
-    await interaction.reply({
-      embeds: [buildErrorEmbed("Command ini hanya bisa digunakan di server.")],
-      ephemeral: true,
-    });
+    await interaction.reply({ embeds: [buildErrorEmbed("Command ini hanya bisa digunakan di server.")], ephemeral: true });
     return;
   }
 
@@ -36,19 +27,13 @@ export async function execute(interaction: CommandInteraction): Promise<void> {
     (settings.moderatorRoleId && member?.roles.cache.has(settings.moderatorRoleId));
 
   if (!hasPerms) {
-    await interaction.reply({
-      embeds: [buildErrorEmbed("Kamu tidak memiliki izin untuk menggunakan command ini.")],
-      ephemeral: true,
-    });
+    await interaction.reply({ embeds: [buildErrorEmbed("Kamu tidak memiliki izin untuk menggunakan command ini.")], ephemeral: true });
     return;
   }
 
-  const channel = interaction.options.get("channel")?.channel as TextChannel;
+  const channel = interaction.options.get("channel")?.channel;
   if (!channel) {
-    await interaction.reply({
-      embeds: [buildErrorEmbed("Channel tidak ditemukan.")],
-      ephemeral: true,
-    });
+    await interaction.reply({ embeds: [buildErrorEmbed("Channel tidak ditemukan.")], ephemeral: true });
     return;
   }
 

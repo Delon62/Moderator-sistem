@@ -1,32 +1,26 @@
 import { eq } from "drizzle-orm";
 import { db, guildSettingsTable, modLogsTable } from "./index.js";
 
-export type GuildSettings = typeof guildSettingsTable.$inferSelect;
-export type InsertModLog = typeof modLogsTable.$inferInsert;
-
 // ─── Guild Settings ───────────────────────────────────────────────────────────
 
-export async function getGuildSettings(guildId: string): Promise<GuildSettings> {
+export async function getGuildSettings(guildId) {
   const existing = await db
     .select()
     .from(guildSettingsTable)
     .where(eq(guildSettingsTable.guildId, guildId))
     .limit(1);
 
-  if (existing.length > 0) return existing[0]!;
+  if (existing.length > 0) return existing[0];
 
   // Auto-create default settings for new guilds
   const [created] = await db
     .insert(guildSettingsTable)
     .values({ guildId })
     .returning();
-  return created!;
+  return created;
 }
 
-export async function setDatabaseChannel(
-  guildId: string,
-  channelId: string
-): Promise<void> {
+export async function setDatabaseChannel(guildId, channelId) {
   await db
     .insert(guildSettingsTable)
     .values({ guildId, databaseChannelId: channelId })
@@ -36,10 +30,7 @@ export async function setDatabaseChannel(
     });
 }
 
-export async function setModeratorRole(
-  guildId: string,
-  roleId: string
-): Promise<void> {
+export async function setModeratorRole(guildId, roleId) {
   await db
     .insert(guildSettingsTable)
     .values({ guildId, moderatorRoleId: roleId })
@@ -49,11 +40,7 @@ export async function setModeratorRole(
     });
 }
 
-export async function setSpamSettings(
-  guildId: string,
-  spamWindowSeconds: number,
-  spamMaxMessages: number
-): Promise<void> {
+export async function setSpamSettings(guildId, spamWindowSeconds, spamMaxMessages) {
   await db
     .insert(guildSettingsTable)
     .values({ guildId, spamWindowSeconds, spamMaxMessages })
@@ -65,12 +52,12 @@ export async function setSpamSettings(
 
 // ─── Mod Logs ─────────────────────────────────────────────────────────────────
 
-export async function insertModLog(data: InsertModLog): Promise<number> {
+export async function insertModLog(data) {
   const [row] = await db.insert(modLogsTable).values(data).returning();
-  return row!.id;
+  return row.id;
 }
 
-export async function getRecentLogs(guildId: string, limit = 10) {
+export async function getRecentLogs(guildId, limit = 10) {
   return db
     .select()
     .from(modLogsTable)
