@@ -3,12 +3,19 @@ import { getGuildSettings } from "../db/queries.js";
 import { trackMessage, clearUserSpam } from "./spamHandler.js";
 import { handlePhishing } from "./phishingHandler.js";
 import { sendModLog, sendSpamLog } from "./logHandler.js";
+import { handleHelp } from "../commands/help.js";
 
 const BOT_ID = process.env.DISCORD_CLIENT_ID!;
 
 export async function handleMessage(message: Message): Promise<void> {
   // Ignore bots, DMs, and system messages
   if (message.author.bot || !message.guild || !message.member) return;
+
+  // ─── 0. Prefix Commands ───────────────────────────────────────────────────
+  if (message.content.trim().toLowerCase() === "!help") {
+    await handleHelp(message);
+    return;
+  }
 
   // ─── 1. Phishing / Porn Detection ────────────────────────────────────────
   const wasPhishing = await handlePhishing(message);
